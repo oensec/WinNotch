@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace DynamicNotch.Services;
@@ -77,7 +77,8 @@ public sealed class WeatherService : IDisposable
             $"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}" +
             "&current=temperature_2m,weather_code&timezone=auto";
 
-        var dto = await Http.GetFromJsonAsync<OpenMeteoResponse>(url, token);
+        using var stream = await Http.GetStreamAsync(url, token);
+        var dto = await JsonSerializer.DeserializeAsync(stream, AppJsonContext.Default.OpenMeteoResponse, token);
         if (dto?.Current is null) return null;
 
         var mapped = MapCode(dto.Current.WeatherCode);
@@ -106,18 +107,19 @@ public sealed class WeatherService : IDisposable
         _ => ("Local", "—", "\uE706", "#FFD60A")
     };
 
-    private sealed class OpenMeteoResponse
-    {
-        [JsonPropertyName("current")]
-        public OpenMeteoCurrent? Current { get; set; }
-    }
+}
 
-    private sealed class OpenMeteoCurrent
-    {
-        [JsonPropertyName("temperature_2m")]
-        public double Temperature2M { get; set; }
+internal sealed class OpenMeteoResponse
+{
+    [JsonPropertyName("current")]
+    public OpenMeteoCurrent? Current { get; set; }
+}
 
-        [JsonPropertyName("weather_code")]
-        public int WeatherCode { get; set; }
-    }
+internal sealed class OpenMeteoCurrent
+{
+    [JsonPropertyName("temperature_2m")]
+    public double Temperature2M { get; set; }
+
+    [JsonPropertyName("weather_code")]
+    public int WeatherCode { get; set; }
 }

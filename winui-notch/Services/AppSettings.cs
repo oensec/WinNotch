@@ -4,12 +4,6 @@ namespace DynamicNotch.Services;
 
 public sealed class AppSettings
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-    };
-
     public bool StartWithWindows { get; set; } = true;
     public bool HoverPeek { get; set; } = true;
     public bool FollowCursorDisplay { get; set; } = true;
@@ -33,7 +27,7 @@ public sealed class AppSettings
             var path = SettingsPath;
             if (!File.Exists(path)) return new AppSettings();
             var json = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
+            return JsonSerializer.Deserialize(json, AppJsonContext.Default.AppSettings) ?? new AppSettings();
         }
         catch
         {
@@ -45,7 +39,7 @@ public sealed class AppSettings
     {
         try
         {
-            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(this, JsonOptions));
+            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(this, AppJsonContext.Default.AppSettings));
         }
         catch
         {
