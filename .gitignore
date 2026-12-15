@@ -7,6 +7,9 @@ artifacts/
 publish/
 out/
 .vs/
+*.ps1
+*.cmd
+setup/payload/
 *.user
 *.suo
 *.userosscache
