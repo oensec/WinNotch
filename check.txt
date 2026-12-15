@@ -1,0 +1,11 @@
+Polish that sells the product
+Hover peek — Expand slightly on hover, full expand on click (less friction).
+Multi-monitor + DPI — Stay centered on the active display; scale cleanly on 125%/150%.
+Start with Windows + tray icon — Tiny tray menu: Show / Hide / Exit (backup if Esc isn’t obvious).
+Themes — Follow album accent (you started this) + optional “always black hardware notch” mode.
+Haptics-feel motion — Softer expand curve, content fade-in after size settles (already partly there — lean into it).
+Nice later (don’t rush)
+Clipboard history peek — Last copy, tap to paste.
+Meeting countdown — Next Outlook/Google Calendar event.
+AirPods-style device battery — Mouse / headset via Bluetooth APIs if available.
+Quick app dock — 3–4 pinned apps only (not a full launcher).

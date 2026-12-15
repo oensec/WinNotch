@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="DynamicNotch.Controls.BottomLeftCorner"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border
+        Background="#CC111114"
+        BorderBrush="#22FFFFFF"
+        BorderThickness="1"
+        CornerRadius="16"
+        Padding="10,8"
+        MinWidth="150">
+        <StackPanel Spacing="8">
+            <TextBlock Text="Workspace" FontSize="10" Foreground="#88FFFFFF" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Style="{StaticResource GlassIconButton}" ToolTipService.ToolTip="Desktop 1">
+                    <FontIcon Glyph="&#xE7F4;" FontSize="12" />
+                </Button>
+                <Button Style="{StaticResource GlassIconButton}" ToolTipService.ToolTip="Desktop 2">
+                    <FontIcon Glyph="&#xE8A5;" FontSize="12" />
+                </Button>
+                <Button Style="{StaticResource GlassIconButton}" ToolTipService.ToolTip="Widgets">
+                    <FontIcon Glyph="&#xE81E;" FontSize="12" />
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

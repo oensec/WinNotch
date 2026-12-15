@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "DynamicNotch (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "DynamicNotch (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

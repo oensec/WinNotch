@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="DynamicNotch.Controls.DynamicNotch"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:DynamicNotch.Controls">
+    <Grid
+        x:Name="Root"
+        Width="228"
+        Height="32"
+        Background="Transparent">
+        <Path
+            x:Name="NotchShape"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Fill="#000000"
+            StrokeThickness="0"
+            Stretch="None"
+            IsHitTestVisible="False" />
+
+        <Grid
+            x:Name="ContentHost"
+            Background="Transparent"
+            Padding="18,4,18,5">
+            <Grid
+                x:Name="CollapsedView"
+                Background="Transparent"
+                Visibility="Visible">
+
+                <!-- Media: live vector dancing panda + EQ (no image asset) -->
+                <StackPanel
+                    x:Name="StateMedia"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8"
+                    Visibility="Collapsed"
+                    IsHitTestVisible="False">
+                    <Canvas
+                        x:Name="DancePanda"
+                        Width="22"
+                        Height="22"
+                        VerticalAlignment="Center"
+                        Background="Transparent"
+                        RenderTransformOrigin="0.5,1">
+                        <Canvas.RenderTransform>
+                            <CompositeTransform x:Name="PandaBodyTransform" />
+                        </Canvas.RenderTransform>
+
+                        <!-- Ears -->
+                        <Ellipse Canvas.Left="3" Canvas.Top="1" Width="5" Height="5" Fill="#1A1A1A" />
+                        <Ellipse Canvas.Left="14" Canvas.Top="1" Width="5" Height="5" Fill="#1A1A1A" />
+
+                        <!-- Head -->
+                        <Ellipse Canvas.Left="4" Canvas.Top="3" Width="14" Height="12" Fill="#F5F5F5" />
+
+                        <!-- Eye patches -->
+                        <Ellipse Canvas.Left="5.5" Canvas.Top="6" Width="4.2" Height="4.8" Fill="#1A1A1A" />
+                        <Ellipse Canvas.Left="12.3" Canvas.Top="6" Width="4.2" Height="4.8" Fill="#1A1A1A" />
+                        <!-- Eyes -->
+                        <Ellipse Canvas.Left="6.7" Canvas.Top="7.4" Width="1.8" Height="2.2" Fill="White" />
+                        <Ellipse Canvas.Left="13.5" Canvas.Top="7.4" Width="1.8" Height="2.2" Fill="White" />
+                        <Ellipse Canvas.Left="7.2" Canvas.Top="8" Width="0.9" Height="1.1" Fill="#111111" />
+                        <Ellipse Canvas.Left="14" Canvas.Top="8" Width="0.9" Height="1.1" Fill="#111111" />
+
+                        <!-- Nose + smile -->
+                        <Ellipse Canvas.Left="9.7" Canvas.Top="10.2" Width="2.6" Height="1.8" Fill="#1A1A1A" />
+                        <Path
+                            Data="M 8.2,12.2 C 9.2,13.2 12.8,13.2 13.8,12.2"
+                            Stroke="#1A1A1A"
+                            StrokeThickness="0.7"
+                            StrokeLineJoin="Round"
+                            Fill="Transparent" />
+
+                        <!-- Body -->
+                        <Ellipse Canvas.Left="6.5" Canvas.Top="13.5" Width="9" Height="7" Fill="#F5F5F5" />
+
+                        <!-- Left arm -->
+                        <Ellipse
+                            x:Name="PandaArmL"
+                            Canvas.Left="2"
+                            Canvas.Top="13.2"
+                            Width="4.5"
+                            Height="3.2"
+                            Fill="#1A1A1A"
+                            RenderTransformOrigin="1,0.5">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform x:Name="PandaArmLRot" Angle="-25" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <!-- Right arm -->
+                        <Ellipse
+                            x:Name="PandaArmR"
+                            Canvas.Left="15.5"
+                            Canvas.Top="13.2"
+                            Width="4.5"
+                            Height="3.2"
+                            Fill="#1A1A1A"
+                            RenderTransformOrigin="0,0.5">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform x:Name="PandaArmRRot" Angle="25" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <!-- Legs -->
+                        <Ellipse
+                            x:Name="PandaLegL"
+                            Canvas.Left="7"
+                            Canvas.Top="18.5"
+                            Width="3.2"
+                            Height="3"
+                            Fill="#1A1A1A"
+                            RenderTransformOrigin="0.5,0">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform x:Name="PandaLegLRot" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse
+                            x:Name="PandaLegR"
+                            Canvas.Left="11.8"
+                            Canvas.Top="18.5"
+                            Width="3.2"
+                            Height="3"
+                            Fill="#1A1A1A"
+                            RenderTransformOrigin="0.5,0">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform x:Name="PandaLegRRot" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Canvas>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
+                        <Border x:Name="Eq1" Width="2.5" Height="6" CornerRadius="1.25" Background="#7EB6FF" />
+                        <Border x:Name="Eq2" Width="2.5" Height="10" CornerRadius="1.25" Background="#A8D0FF" />
+                        <Border x:Name="Eq3" Width="2.5" Height="7" CornerRadius="1.25" Background="#7EB6FF" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Time · Battery · Weather -->
+                <StackPanel
+                    x:Name="StateGlance"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="9"
+                    IsHitTestVisible="False">
+                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                        <FontIcon x:Name="Row1Glyph" Glyph="&#xE823;" FontSize="9" Foreground="#F2F2F4" />
+                        <TextBlock x:Name="Row1Title" Text="00:00" FontSize="10" FontWeight="SemiBold" Foreground="#F2F2F4" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                        <FontIcon x:Name="Row2Glyph" Glyph="&#xE945;" FontSize="9" Foreground="#34C759" />
+                        <TextBlock x:Name="Row2Title" Text="100%" FontSize="10" FontWeight="SemiBold" Foreground="#34C759" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                        <FontIcon x:Name="Row3Glyph" Glyph="&#xE706;" FontSize="9" Foreground="#FFD60A" />
+                        <TextBlock x:Name="Row3Title" Text="28° Clear" FontSize="10" FontWeight="SemiBold" Foreground="#FFD60A" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <controls:NotchExpandedPanel
+                x:Name="ExpandedPanel"
+                Visibility="Collapsed" />
+        </Grid>
+    </Grid>
+</UserControl>
