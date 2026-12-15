@@ -1,6 +1,6 @@
-# Dynamic Notch (app sources)
+# winui-notch
 
-WinUI 3 implementation. See the [root README](../README.md) for product docs, install, and publish steps.
+App sources. See the root README for install.
 
 ```powershell
 .\run.ps1
