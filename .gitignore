@@ -10,6 +10,8 @@ out/
 *.ps1
 *.cmd
 setup/payload/
+setup/publish/
+setup/publish-fd/
 *.user
 *.suo
 *.userosscache
