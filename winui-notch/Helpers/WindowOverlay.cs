@@ -69,17 +69,42 @@ public static class WindowOverlay
     }
 
     /// <summary>
-    /// Places the notch. Overscans <see cref="MacNotchGeometry.TopSeal"/> px above the
-    /// display top so black fills any monitor/DWM hairline gap.
+    /// Places the notch. <paramref name="widthDip"/>/<paramref name="heightDip"/> are XAML DIPs;
+    /// converted to physical pixels via the window DPI so 125%/150%/200% scaling stays correct.
+    /// Overscans <see cref="MacNotchGeometry.TopSeal"/> physical px above the display top.
     /// </summary>
-    public static void MoveSize(Window window, int x, int y, int width, int height)
+    public static void MoveSize(Window window, int centerXPhysical, int topPhysical, double widthDip, double heightDip)
     {
-        var seal = MacNotchGeometry.TopSeal;
+        var scale = GetDpiScale(window);
+        var width = Math.Max(1, (int)Math.Round(widthDip * scale));
+        var height = Math.Max(1, (int)Math.Round(heightDip * scale));
+        var seal = Math.Max(1, (int)Math.Round(MacNotchGeometry.TopSeal * scale));
+        var x = centerXPhysical - width / 2;
         window.AppWindow.MoveAndResize(new RectInt32(
             x,
-            y - seal,
-            Math.Max(1, width),
-            Math.Max(1, height + seal)));
+            topPhysical - seal,
+            width,
+            height + seal));
+    }
+
+    public static double GetDpiScale(Window window)
+    {
+        try
+        {
+            if (window.Content?.XamlRoot is { } root && root.RasterizationScale > 0)
+                return root.RasterizationScale;
+        }
+        catch { /* fall through */ }
+
+        try
+        {
+            var hwnd = WindowNative.GetWindowHandle(window);
+            var dpi = GetDpiForWindow(hwnd);
+            if (dpi > 0) return dpi / 96.0;
+        }
+        catch { /* fall through */ }
+
+        return 1.0;
     }
 
     /// <summary>Left edge so a window of <paramref name="width"/> is dead-centered on the display.</summary>
@@ -131,6 +156,9 @@ public static class WindowOverlay
 
     [DllImport("user32.dll")]
     private static extern bool GetCursorPos(out POINT lpPoint);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct POINT

@@ -20,10 +20,11 @@ public sealed partial class MainWindow : Window
     private readonly TrayService _tray;
     private readonly AppSettings _settings;
 
-    private double _curW = Controls.DynamicNotch.CollapsedWidth;
-    private double _curH = Controls.DynamicNotch.CollapsedHeight;
-    private double _targetW = Controls.DynamicNotch.CollapsedWidth;
-    private double _targetH = Controls.DynamicNotch.CollapsedHeight;
+    private readonly NotchMetrics _metrics = new();
+    private double _curW;
+    private double _curH;
+    private double _targetW;
+    private double _targetH;
     private double _velW;
     private double _velH;
     private bool _pointerInNotch;
@@ -34,9 +35,10 @@ public sealed partial class MainWindow : Window
     private long _lastToggleMs;
     private int _centerX;
     private int _displayY;
-    private int _lastWinW = -1;
-    private int _lastWinH = -1;
-    private int _lastWinX = int.MinValue;
+    private double _lastDipW = -1;
+    private double _lastDipH = -1;
+    private int _lastCenterX = int.MinValue;
+    private int _lastDisplayY = int.MinValue;
     private long _lastTickMs = Environment.TickCount64;
 
     public MainWindow()
@@ -130,37 +132,79 @@ public sealed partial class MainWindow : Window
     private void Bootstrap()
     {
         WindowOverlay.ConfigureAsNotch(this);
+        RefreshMetrics(forceTargets: true);
         Notch.SetSize(_curW, _curH, false);
-        RecenterToDisplay(forceMove: false);
-        var w = (int)_curW;
-        var h = (int)_curH;
-        var x = _centerX - w / 2;
-        _lastWinW = w;
-        _lastWinH = h;
-        _lastWinX = x;
-        WindowOverlay.MoveSize(this, x, _displayY, w, h);
+        RecenterToDisplay(forceMove: true);
+    }
+
+    private void RefreshMetrics(bool forceTargets)
+    {
+        var follow = _settings.FollowCursorDisplay;
+        var bounds = WindowOverlay.DisplayBounds(this, follow);
+        var dpi = WindowOverlay.GetDpiScale(this);
+        var changed = _metrics.Update(bounds, dpi);
+        Notch.ApplyMetrics(_metrics);
+
+        if (!changed && !forceTargets) return;
+
+        if (Notch.IsExpanded)
+        {
+            _targetW = _metrics.ExpandedWidth;
+            _targetH = _metrics.ExpandedHeight;
+        }
+        else if (_peeking)
+        {
+            _targetW = _metrics.PeekWidth;
+            _targetH = _metrics.PeekHeight;
+        }
+        else
+        {
+            _targetW = _metrics.CollapsedWidth;
+            _targetH = _metrics.CollapsedHeight;
+        }
+
+        if (forceTargets || !_animating)
+        {
+            _curW = _targetW;
+            _curH = _targetH;
+        }
+        else
+        {
+            StartAnim();
+        }
     }
 
     private void RecenterToDisplay(bool forceMove)
     {
+        RefreshMetrics(forceTargets: false);
+
         var follow = _settings.FollowCursorDisplay;
         var cx = WindowOverlay.DisplayCenterX(this, follow);
         var top = WindowOverlay.DisplayTop(this, follow);
-        if (!forceMove && cx == _centerX && top == _displayY) return;
+        if (!forceMove && cx == _centerX && top == _displayY &&
+            Math.Abs(_curW - _lastDipW) < 0.5 && Math.Abs(_curH - _lastDipH) < 0.5)
+            return;
 
         _centerX = cx;
         _displayY = top;
-        var w = (int)Math.Round(_curW);
-        var h = (int)Math.Round(_curH);
-        var x = _centerX - w / 2;
-        if (w != _lastWinW || h != _lastWinH || x != _lastWinX || forceMove)
-        {
-            _lastWinW = w;
-            _lastWinH = h;
-            _lastWinX = x;
-            if (!_hiddenToTray)
-                WindowOverlay.MoveSize(this, x, _displayY, w, h);
-        }
+        ApplyWindowBounds(forceMove);
+    }
+
+    private void ApplyWindowBounds(bool force)
+    {
+        if (_hiddenToTray) return;
+        if (!force &&
+            Math.Abs(_curW - _lastDipW) < 0.5 &&
+            Math.Abs(_curH - _lastDipH) < 0.5 &&
+            _centerX == _lastCenterX &&
+            _displayY == _lastDisplayY)
+            return;
+
+        _lastDipW = _curW;
+        _lastDipH = _curH;
+        _lastCenterX = _centerX;
+        _lastDisplayY = _displayY;
+        WindowOverlay.MoveSize(this, _centerX, _displayY, _curW, _curH);
     }
 
     private void TryHoverPeek(bool enter)
@@ -170,15 +214,15 @@ public sealed partial class MainWindow : Window
         if (enter)
         {
             _peeking = true;
-            _targetW = Controls.DynamicNotch.PeekWidth;
-            _targetH = Controls.DynamicNotch.PeekHeight;
+            _targetW = Notch.PeekWidth;
+            _targetH = Notch.PeekHeight;
             StartAnim();
         }
         else if (_peeking)
         {
             _peeking = false;
-            _targetW = Controls.DynamicNotch.CollapsedWidth;
-            _targetH = Controls.DynamicNotch.CollapsedHeight;
+            _targetW = Notch.CollapsedWidth;
+            _targetH = Notch.CollapsedHeight;
             StartAnim();
         }
     }
@@ -289,9 +333,10 @@ public sealed partial class MainWindow : Window
         _leaveTimer.Stop();
         _ignoreLeave = true;
         _peeking = false;
+        RefreshMetrics(forceTargets: false);
         RecenterToDisplay(forceMove: false);
-        _targetW = Controls.DynamicNotch.ExpandedWidth;
-        _targetH = Controls.DynamicNotch.ExpandedHeight;
+        _targetW = Notch.ExpandedWidth;
+        _targetH = Notch.ExpandedHeight;
         Notch.SetSize(_curW, _curH, expanded: true);
         StartAnim();
     }
@@ -301,8 +346,8 @@ public sealed partial class MainWindow : Window
         _leaveTimer.Stop();
         _ignoreLeave = true;
         _peeking = false;
-        _targetW = Controls.DynamicNotch.CollapsedWidth;
-        _targetH = Controls.DynamicNotch.CollapsedHeight;
+        _targetW = Notch.CollapsedWidth;
+        _targetH = Notch.CollapsedHeight;
         Notch.SetSize(_curW, _curH, expanded: false);
         StartAnim();
     }
@@ -360,21 +405,7 @@ public sealed partial class MainWindow : Window
         Spring(ref _curW, ref _velW, _targetW, stiffness, damping, dt);
         Spring(ref _curH, ref _velH, _targetH, stiffness, damping, dt);
         Notch.SetSize(_curW, _curH, Notch.IsExpanded);
-
-        var w = (int)Math.Round(_curW);
-        var h = (int)Math.Round(_curH);
-        if (w < 1 || h < 1) return;
-
-        var x = _centerX - w / 2;
-        var y = _displayY;
-
-        if (!_hiddenToTray && (w != _lastWinW || h != _lastWinH || x != _lastWinX))
-        {
-            _lastWinW = w;
-            _lastWinH = h;
-            _lastWinX = x;
-            WindowOverlay.MoveSize(this, x, y, w, h);
-        }
+        ApplyWindowBounds(force: false);
 
         if (_velW == 0 && _velH == 0 &&
             Math.Abs(_curW - _targetW) < 0.01 &&
@@ -383,6 +414,7 @@ public sealed partial class MainWindow : Window
             _curW = _targetW;
             _curH = _targetH;
             Notch.SetSize(_curW, _curH, Notch.IsExpanded);
+            ApplyWindowBounds(force: true);
             StopAnim();
         }
     }

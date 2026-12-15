@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/oensec/WinNotch/releases/latest/download/WinNotch.exe"><strong>Download WinNotch.exe</strong></a>
+  <a href="https://github.com/oensec/WinNotch/releases/latest"><strong>Download</strong></a>
   · Windows 10 / 11
 </p>
 
@@ -38,15 +38,16 @@
 - Media mode with dancing panda + EQ when audio is playing  
 - Expand for home view or Now Playing controls  
 - Week strip, tray icon, Start with Windows  
-- Follows the monitor under your cursor  
+- Scales to the active monitor / DPI  
 
 ## Install
 
-1. Download [`WinNotch.exe`](https://github.com/oensec/WinNotch/releases/latest/download/WinNotch.exe)  
-2. Run it  
-3. Optional: tray → **Start with Windows**
+1. Install [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64) if you don’t have it  
+2. Install [Windows App Runtime 1.6](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads) (x64) if prompted  
+3. Download `WinNotch.zip` from [Releases](https://github.com/oensec/WinNotch/releases/latest), extract, run `WinNotch.exe`  
+4. Optional: tray → **Start with Windows**
 
-First launch may show SmartScreen → **More info** → **Run anyway**.
+The zip is ~10 MB (not a 200 MB self-contained build). First launch may show SmartScreen → **More info** → **Run anyway**.
 
 ## Build
 
@@ -56,6 +57,13 @@ Needs .NET 8 and a Windows SDK.
 cd winui-notch
 dotnet build -c Release -p:Platform=x64
 dotnet run -c Release -p:Platform=x64 --no-build
+```
+
+Publish a small release zip:
+
+```powershell
+cd winui-notch
+.\publish.ps1
 ```
 
 ## License

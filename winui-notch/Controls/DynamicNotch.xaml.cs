@@ -12,13 +12,6 @@ namespace DynamicNotch.Controls;
 
 public sealed partial class DynamicNotch : UserControl
 {
-    public const double CollapsedWidth = 228;
-    public const double CollapsedHeight = 30;
-    public const double PeekWidth = 248;
-    public const double PeekHeight = 36;
-    public const double ExpandedWidth = 600;
-    public const double ExpandedHeight = 168;
-
     private readonly MediaService _media = new();
     private readonly BatteryMonitor _battery = new();
     private readonly QuietHoursService _quiet = new();
@@ -31,8 +24,17 @@ public sealed partial class DynamicNotch : UserControl
     private AccentPalette _palette = AccentPalette.Default;
     private byte[]? _lastThumb;
     private bool _expanded;
-    private double _width = CollapsedWidth;
-    private double _height = CollapsedHeight;
+    private NotchMetrics _metrics = new();
+    private double _width;
+    private double _height;
+
+    public NotchMetrics Metrics => _metrics;
+    public double CollapsedWidth => _metrics.CollapsedWidth;
+    public double CollapsedHeight => _metrics.CollapsedHeight;
+    public double PeekWidth => _metrics.PeekWidth;
+    public double PeekHeight => _metrics.PeekHeight;
+    public double ExpandedWidth => _metrics.ExpandedWidth;
+    public double ExpandedHeight => _metrics.ExpandedHeight;
     private double _lastShapeW = -1;
     private double _lastShapeH = -1;
     private PathGeometry? _shapeGeo;
@@ -45,6 +47,8 @@ public sealed partial class DynamicNotch : UserControl
     public DynamicNotch()
     {
         InitializeComponent();
+        _width = _metrics.CollapsedWidth;
+        _height = _metrics.CollapsedHeight;
         _live = new CollapsedLiveStateController(_media, _battery, _weather);
 
         ExpandedPanel.PreviousRequested += () => _media.Send(MediaCommand.Previous);
@@ -88,6 +92,13 @@ public sealed partial class DynamicNotch : UserControl
 
         ApplyShape(force: true);
         _ = BootstrapAsync();
+    }
+
+    public void ApplyMetrics(NotchMetrics metrics)
+    {
+        _metrics = metrics;
+        if (!_expanded)
+            CollapsedWidthHint?.Invoke(metrics.CollapsedWidth);
     }
 
     private async Task BootstrapAsync()
