@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="DynamicNotch.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:DynamicNotch.Controls"
+    Title="WinNotch">
+    <Window.SystemBackdrop>
+        <winuiex:TransparentTintBackdrop xmlns:winuiex="using:WinUIEx" />
+    </Window.SystemBackdrop>
+
+    <!-- Notch-only window — does NOT cover the full screen -->
+    <Grid
+        x:Name="Root"
+        Background="Transparent"
+        IsTabStop="True"
+        UseSystemFocusVisuals="False"
+        KeyDown="Root_KeyDown">
+
+        <controls:DynamicNotch
+            x:Name="Notch"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Top"
+            Background="Transparent"
+            IsTapEnabled="True"
+            Tapped="Notch_Tapped"
+            RightTapped="Notch_RightTapped"
+            PointerPressed="Notch_PointerPressed" />
+    </Grid>
+</Window>

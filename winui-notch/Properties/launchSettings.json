@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "WinNotch (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "WinNotch (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
